@@ -70,3 +70,6 @@ Testing/
 bin/
 .vscode/
 commands/
+
+test/*
+!test/*.qr

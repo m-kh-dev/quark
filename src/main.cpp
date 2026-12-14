@@ -1,7 +1,9 @@
-#include <iostream>
 #include <fstream>
 #include <sstream>
+
 #include "tokenizer.hpp"
+#include "parser.hpp"
+#include "generation.hpp"
 
 int main(int argc, char* argv[]){
     if(argc < 2){
@@ -9,7 +11,7 @@ int main(int argc, char* argv[]){
         std::cerr << "quark <input.qr>" << std::endl;
         return EXIT_FAILURE;
     }
-    std::cout << "Reading file : " << argv[1] << std::endl;
+    //std::cout << "Reading file : " << argv[1] << std::endl;
     //read the file to a string
     std::string contents;
     {
@@ -19,27 +21,27 @@ int main(int argc, char* argv[]){
         contents = contentStream.str();
     }
     
-    std::vector<Token> LexicalTokens = tokenize(contents);
-    
+    Tokenizer tokenizer(std::move(contents));
+    std::vector<Token> LexicalTokens = tokenizer.tokenize();
+
+    /*
     for(Token token : LexicalTokens){
-        switch (token.type)
-        {
-        case TokenType::exit:
-            std::cout << "EXT ";
-            break;
-        case TokenType::int_lit:
-            std::cout << "INT: " << token.value.value() << " ";
-            break;
-        case TokenType::idn_lit:
-            std::cout << "IDN: " << token.value.value() << " ";
-            break;
-        case TokenType::semi:
-            std::cout << std::endl;
-            break;
-        default:
-            break;
-        }
+        printToken(token);
+    }
+    */
+    Parser parser(std::move(LexicalTokens));
+    std::optional<NodeExit> tree = parser.parse();
+    if(!tree.has_value()){
+        std::cerr << "Error : parsing failed." << std::endl;
+        return EXIT_FAILURE;
+    }
+    Generator generator(tree.value());
+    {
+        std::fstream file("out.asm", std::ios::out);
+        file << generator.generate();
     }
 
+    system("nasm -felf64 out.asm -o out.o");
+    system("ld -o out out.o");
     return 0;
 }
