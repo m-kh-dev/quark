@@ -47,11 +47,11 @@ public:
 
 private:
 
-    inline std::optional<Token> peek(int offset = 1){
-        if(index + offset > tokens.size()){
+    inline std::optional<Token> peek(int offset = 0) const{
+        if(index + offset >= tokens.size()){
             return {};
         }
-        return tokens.at(index);
+        return tokens.at(index + offset);
     }
 
     inline Token consume(){

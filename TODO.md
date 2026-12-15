@@ -1,0 +1,15 @@
+- [ ] variables
+- [ ] constants
+- [ ] arithmetic operations
+- [ ] operator precedence
+- [ ] if, else if, and else
+- [ ] comments
+- [ ] better errors
+- [ ] basic loops (while, for)
+- [ ] syscalls
+- [ ] user defined functions and return values
+- [ ] basic types (char, double, int)
+- [ ] libraries and preProcessor
+- [ ] arrays
+- [ ] pointers
+- [ ] struncts

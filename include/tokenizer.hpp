@@ -91,11 +91,11 @@ public:
 
 private:
 
-    std::optional<char> peek(int offset = 1){
-        if(index + offset > input.length()){
+    std::optional<char> peek(int offset = 0) const {
+        if(index + offset >= input.length()){
             return {};
         }
-        return input.at(index);
+        return input.at(index + offset);
     }
 
     char consume(){

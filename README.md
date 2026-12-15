@@ -2,17 +2,18 @@
 
 this project is a compiler for a simple programming language
 
+# Building
+for building you will need Cmake
+```shell
+git clone https://github.com/m-kh-dev/quark
+cd hydrogen-cpp
+mkdir build
+cmake -S . -B build
+cmake --build build
+```
 
-# Explanation of the process of compilation
-the steps to turn source code into mechine code goes as the following
-
-
-source code   --compiler-->  assembly   --assembler-->   object file  (+Libs)  --Linker-->   mechine code
-
-
-for the assembler we will use nasm and the linker will be the gnu linker(LD).
-
-
-Compiler:
-
-source code --Lexer--> Lexical tokens --parser--> Abstract Syntax Tree  --Generator-->  Assembly
+# Usage:
+for this program you need to have `ld` and `nasm` installed
+``` shell
+quark <filename>
+```
