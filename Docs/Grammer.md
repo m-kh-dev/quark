@@ -8,7 +8,12 @@ $$
 exit(\text{[expr]});\\
 let\space\text{idnt} = [\text{expr}];
 \end{cases}\\
-[\text{expr}] &\to \text{int\_lit} \\
+[\text{expr}] &\to 
+\begin{cases}
+    \text{int\_lit} \\
+    \text{idnt}
+\end{cases}
+
 
 \end{align} 
 $$

@@ -2,12 +2,18 @@
 #include <iostream>
 #include <optional>
 #include <vector>
+#include <map>
+#include <unordered_map>
 
 enum class TokenType{
     exit,
     int_lit,
-    idn_lit,
-    semi
+    idnt,
+    semi,
+    open_paren,
+    close_paren,
+    let,
+    eq
 };
 
 struct Token{
@@ -15,25 +21,73 @@ struct Token{
     std::optional<std::string> value;
 };
 
+const std::unordered_map<std::string, TokenType> keywords = {
+    {"exit", TokenType::exit},
+    {"let", TokenType::let}
+};
 
-void printToken(Token token){
-    switch (token.type)
-        {
+const std::unordered_map<std::string, TokenType> symbols = {
+    {";", TokenType::semi},
+    {"(", TokenType::open_paren},
+    {")", TokenType::close_paren},
+    {"=", TokenType::eq}
+};
+
+
+void printToken(const Token& token){
+    std::cout << "Token Type : ";
+    switch(token.type){
         case TokenType::exit:
-            std::cout << "EXT ";
+            std::cout << "exit";
             break;
         case TokenType::int_lit:
-            std::cout << "INT: " << token.value.value() << " ";
+            std::cout << "int_lit";
             break;
-        case TokenType::idn_lit:
-            std::cout << "IDN: " << token.value.value() << " ";
+        case TokenType::idnt:
+            std::cout << "idnt";
             break;
         case TokenType::semi:
-            std::cout << "SEMI" << std::endl;
+            std::cout << "semi";
             break;
-        default:
+        case TokenType::open_paren:
+            std::cout << "open_paren";
+            break;
+        case TokenType::close_paren:
+            std::cout << "close_paren";
+            break;
+        case TokenType::let:
+            std::cout << "let";
+            break;
+        case TokenType::eq:
+            std::cout << "eq";
             break;
     }
+    if(token.value.has_value()){
+        std::cout << " [" << token.value.value() << "]";
+    }
+    std::cout << std::endl;
+}
+
+std::string tokenTypeToString(TokenType type){
+    switch(type){
+        case TokenType::exit:
+            return "exit";
+        case TokenType::int_lit:
+            return "int_lit";
+        case TokenType::idnt:
+            return "idnt";
+        case TokenType::semi:
+            return "semi";
+        case TokenType::open_paren:
+            return "open_paren";
+        case TokenType::close_paren:
+            return "close_paren";
+        case TokenType::let:
+            return "let";
+        case TokenType::eq:
+            return "eq";
+    }
+    return "";
 }
 
 //lexer
@@ -48,6 +102,7 @@ public:
         std::string buf = "";
         std::vector<Token> tokens {};
         while(peek().has_value()){
+            // integer literals
             if(std::isdigit(peek().value())){
                 buf.push_back(consume());
                 while(peek().has_value() && std::isdigit(peek().value())){
@@ -57,29 +112,33 @@ public:
                 buf = "";
                 continue;
             }
+            // identifiers and keywords
             else if(std::isalpha(peek().value())){
                 buf.push_back(consume());
                 while(peek().has_value() && std::isalpha(peek().value())){
                     buf.push_back(consume());
                     
                 }
-                if(buf == "exit"){
-                    tokens.push_back(Token{TokenType::exit, {}});
+                if(keywords.find(buf) != keywords.end()){
+                    tokens.push_back(Token{keywords.at(buf), {}});
                 }else{
-                    tokens.push_back(Token{TokenType::idn_lit, buf});
+                    tokens.push_back(Token{TokenType::idnt, buf});
                 }
                 buf = "";
                 continue;
             }
-            else if(peek().value() == ';'){
-                tokens.push_back(Token{TokenType::semi, {}});
+            // symbols
+            else if(peek().has_value() && symbols.find(std::string(1, peek().value())) != symbols.end()){
+                tokens.push_back(Token{symbols.at(std::string(1, peek().value())), {}});
                 consume();
                 continue;
             }
+            // whitespace
             else if(std::isspace(peek().value())){
                 consume();
                 continue;
             }
+            // unknown character(s)
             else{
                 std::cerr << "you messed up " << std::endl;
                 exit(EXIT_FAILURE);

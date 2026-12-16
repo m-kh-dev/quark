@@ -1,2 +1,4 @@
 let x = 4;
-exit(57);
+let y = 3;
+let z = x;
+exit(z);
