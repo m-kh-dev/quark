@@ -4,6 +4,7 @@
 #include <vector>
 #include <map>
 #include <unordered_map>
+#include <variant>
 
 enum class TokenType{
     exit,
@@ -13,7 +14,9 @@ enum class TokenType{
     open_paren,
     close_paren,
     let,
-    eq
+    eq,
+    plus,
+    star
 };
 
 struct Token{
@@ -30,9 +33,26 @@ const std::unordered_map<std::string, TokenType> symbols = {
     {";", TokenType::semi},
     {"(", TokenType::open_paren},
     {")", TokenType::close_paren},
-    {"=", TokenType::eq}
+    {"=", TokenType::eq},
+    {"+", TokenType::plus},
+    {"*", TokenType::star}
 };
 
+//this acts as a check for a token being an operator and as a check for precidence
+std::optional<int> getOpratorPrecidence(TokenType OP){
+    switch (OP)
+    {
+    case TokenType::plus:
+        return 0;
+        break;
+    case TokenType::star:
+        return 1;
+        break;
+    default:
+        return {};
+        break;
+    }
+}
 
 void printToken(const Token& token){
     std::cout << "Token Type : ";
@@ -60,6 +80,12 @@ void printToken(const Token& token){
             break;
         case TokenType::eq:
             std::cout << "eq";
+            break;
+        case TokenType::plus:
+            std::cout << "+";
+            break;
+        case TokenType::star:
+            std::cout << "*";
             break;
     }
     if(token.value.has_value()){

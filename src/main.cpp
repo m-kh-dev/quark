@@ -10,12 +10,13 @@
 namespace fs = std::filesystem;
 
 std::unordered_map<std::string, std::string> helpMessages = {
-    {"-d", "-d <output_dir> : specify the output directory for the compiled files."},
-    {"-o", "-o <output_file> : specify the output file name for the compiled executable."},
-    {"-debug", "-debug : enable debug mode for verbose output."}
+    {"--help","displays this information"},
+    {"-h", "does the same thing as --help"},
+    {"-o", "-o <output_file> : specify the full path (including directory) for the compiled executable."},
+    {"-debug", "-debug : enable debug mode for verbose output."},
 };
 
-void compile(const std::string& contents, const fs::path& outputDir){
+void compile(const std::string& contents, const fs::path& outputPath){
     //tokenize the string
     Tokenizer tokenizer(std::move(contents));
     std::vector<Token> LexicalTokens = tokenizer.tokenize();
@@ -31,9 +32,14 @@ void compile(const std::string& contents, const fs::path& outputDir){
     //generate assembly code from the AST
     Generator generator(tree.value());
 
+    fs::path outputDir = outputPath.parent_path();
+    if(outputDir.empty()){
+        outputDir = ".";
+    }
+
     fs::path asmPath = outputDir / "out.asm";
     fs::path objPath = outputDir / "out.o";
-    fs::path exePath = outputDir / "out";
+    fs::path exePath = outputPath;
 
     {
         std::fstream file(asmPath, std::ios::out);
@@ -58,13 +64,13 @@ void compile(const std::string& contents, const fs::path& outputDir){
     }
 }
 
-void parseArguments(int argc, char* argv[], fs::path& inputPath, fs::path& outputDir, bool& debugMode, std::string& outputFileName){
+void parseArguments(int argc, char* argv[], fs::path& inputPath, fs::path& outputPath, bool& debugMode){
     if(argc < 2){
         std::cerr << "Error : incorrect usage." << std::endl;
-        std::cerr << "Usage: quark <input.qr> [-o <output_dir>]" << std::endl;
+        std::cerr << "Usage: quark <input.qr> [-o <output_file>]" << std::endl;
         exit(EXIT_FAILURE);
     }
-
+    
     if(std::string(argv[1]) == "-h" || std::string(argv[1]) == "--help"){
         if(argc > 2){
             std::string helpArg = argv[2];
@@ -88,32 +94,23 @@ void parseArguments(int argc, char* argv[], fs::path& inputPath, fs::path& outpu
 
     inputPath = argv[1];
 
-    outputDir = inputPath.parent_path();
-    if(outputDir.empty()){
-        outputDir = ".";
-    }
-
     // Verify input exists
     if(!fs::exists(inputPath)){
         std::cerr << "Error : input file does not exist: " << inputPath << std::endl;
         exit(EXIT_FAILURE);
     }
 
-    // Ensure output directory exists
-    if(!fs::exists(outputDir)){
-        std::cerr << "Error : output directory does not exist: " << outputDir << std::endl;
-        exit(EXIT_FAILURE);
+    // Default output path: input directory / "out"
+    outputPath = inputPath.parent_path() / "out";
+    if(outputPath.parent_path().empty()){
+        outputPath = "./out";
     }
 
     //compiler options
     for(int i = 2; i < argc; ++i){
         std::string arg = argv[i];
-        if(arg == "-d" && i + 1 < argc){
-            outputDir = argv[i + 1];
-            ++i; // skip next argument
-        }
-        else if(arg == "-o" && i + 1 < argc){
-            outputFileName = argv[i + 1];
+        if(arg == "-o" && i + 1 < argc){
+            outputPath = argv[i + 1];
             ++i; // skip next argument
         }
         else if(arg == "-debug"){
@@ -125,15 +122,19 @@ void parseArguments(int argc, char* argv[], fs::path& inputPath, fs::path& outpu
         }
     }
 
-    
+    // Ensure output directory exists
+    fs::path outDir = outputPath.parent_path();
+    if(!outDir.empty() && !fs::exists(outDir)){
+        std::cerr << "Error : output directory does not exist: " << outDir << std::endl;
+        exit(EXIT_FAILURE);
+    }
 }
 
 int main(int argc, char* argv[]){
     fs::path inputPath;
-    fs::path outputDir;
+    fs::path outputPath;
     bool debugMode = false;
-    std::string outputFileName;
-    parseArguments(argc, argv, inputPath, outputDir, debugMode, outputFileName);
+    parseArguments(argc, argv, inputPath, outputPath, debugMode);
 
     //read the file to a string
     std::string contents;
@@ -148,7 +149,7 @@ int main(int argc, char* argv[]){
         contents = contentStream.str();
     }
 
-    compile(contents, outputDir);
+    compile(contents, outputPath);
 
     return 0;
 }

@@ -11,11 +11,25 @@ let\space\text{idnt} = [\text{expr}];
 [\text{expr}] &\to 
 \begin{cases}
     \text{int\_lit} \\
-    \text{idnt}
-\end{cases}
+    \text{idnt}\\
+    [\text{BinExpr}]
+\end{cases}\\
+[\text{BinExpr}] &\to
+\begin{cases}
+    [\text{Expr}]*[\text{Expr}] &prec = 1\\
+    [\text{Expr}]+[\text{Expr}] &prec = 0
+\end{cases}\\
 
+[\text{Term}] &\to 
+
+\begin{cases}
+    \text{int\_lit} \\
+    \text{idnt}\\
+\end{cases}\\
 
 \end{align} 
+
+
 $$
 
 #### Note:

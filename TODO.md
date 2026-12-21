@@ -1,6 +1,6 @@
-- [ ] variables
+- [x] variables
 - [ ] constants
-- [ ] arithmetic operations
+- [x] arithmetic operations
 - [ ] operator precedence
 - [ ] if, else if, and else
 - [ ] comments
