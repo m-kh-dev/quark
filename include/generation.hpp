@@ -3,6 +3,7 @@
 #include <sstream>
 #include <cassert>
 #include "parser.hpp"
+#include <unordered_set>
 
 struct Var{
     size_t stack_offset;
@@ -12,25 +13,41 @@ class Generator{
 public:
     inline explicit Generator(NodeProg root) : root(root) {}
 
-    void genTerm(const NodeTerm* term){
-        struct ExprVisitor {
+    void genLit(const NodeLiteral* lit){
+        struct LitVisitor {
             Generator* gen;
-            void operator()(const NodeTermIntLit* intLit){
+            void operator()(const NodeLiteralInt* intLit){
                 gen->output << "    mov rax, " << intLit->int_lit.value.value() << "\n";
                 gen->push("rax");
             }
+        };
+
+        LitVisitor visitor{.gen = this};
+        std::visit(visitor, lit->literal);
+    }
+
+    void genTerm(const NodeTerm* term){
+        struct TermVisitor {
+            Generator* gen;
+            void operator()(const NodeLiteral* literal){
+                gen->genLit(literal);
+            }
             void operator()(const NodeTermIdntif* idntif){
-                if(!gen->Vars.contains(idntif->idntif.value.value())){
+                if(gen->vars.contains(idntif->idntif.value.value())){
+                    const auto& var = gen->vars.at(idntif->idntif.value.value());
+                    const size_t offset = gen->stack_size - var.stack_offset - 1;
+                    gen->push("QWORD [rsp + " + std::to_string(offset*8) + "]");
+                }else if(gen->consts.contains(idntif->idntif.value.value())){
+                    gen->push("QWORD [" + idntif->idntif.value.value() +"]");
+                }else{
                     std::cerr << "Error : undeclared identifier " << idntif->idntif.value.value() << "" << std::endl;
                     exit(EXIT_FAILURE);
                 }
-                const auto& var = gen->Vars.at(idntif->idntif.value.value());
-                const size_t offset = gen->stack_size - var.stack_offset - 1;
-                gen->push("QWORD [rsp + " + std::to_string(offset*8) + "]");
+                
             }
         };
 
-        ExprVisitor visitor{.gen = this};
+        TermVisitor visitor{.gen = this};
         std::visit(visitor, term->val);
     }
 
@@ -61,12 +78,19 @@ public:
                 gen->output << "    syscall\n";
             }
             void operator()(const NodeStmtLet* letStmt){
-                if(gen->Vars.contains(letStmt->idnt.value.value())){
+                if(gen->vars.contains(letStmt->idnt.value.value())){
                     std::cerr << "Error : identifier " << letStmt->idnt.value.value() << " already defined." << std::endl;
                     exit(EXIT_FAILURE);
                 }
-                gen->Vars.insert({letStmt->idnt.value.value(), Var{.stack_offset = gen->stack_size}});
+                gen->vars.insert({letStmt->idnt.value.value(), Var{.stack_offset = gen->stack_size}});
                 gen->genExpr(letStmt->expr);
+            }
+            void operator()(const NodeStmtConst* ConstStmt){
+                if(gen->vars.contains(ConstStmt->idnt.value.value())){
+                    std::cerr << "Error : identifier " << ConstStmt->idnt.value.value() << " already defined." << std::endl;
+                    exit(EXIT_FAILURE);
+                }
+                gen->consts.insert({ConstStmt->idnt.value.value(), ConstStmt->lit});
             }
         };
 
@@ -76,8 +100,28 @@ public:
 
     }
 
+    void genConst(NodeLiteral*& literal){
+        struct ConstVisitor {
+            Generator* gen;
+            void operator()(const NodeLiteralInt* int_lit){
+                gen->output << "db " << int_lit->int_lit.value.value() << "\n";
+            }
+        };
+
+        ConstVisitor visitor{.gen = this};
+        std::visit(visitor, literal->literal);
+    }
+
+    void genConsts(){   
+            output << "segment .rodata\n";
+            for (auto& it: consts) {
+                output << it.first << ":";
+                genConst(it.second);
+            }
+    }
+
     void genProg(){
-        output << "global _start\n_start:\n";
+        output << "segment .text\nglobal _start\n_start:\n";
         
         for(const NodeStmt* stmt : root.statements){
             genStmt(stmt);
@@ -86,6 +130,8 @@ public:
         output << "    mov rax, 60\n";
         output << "    mov rdi, 0\n";
         output << "    syscall\n";
+        
+        genConsts();
     }
 
     void genBinExpr(const NodeBinExpr* BinExpr){
@@ -129,5 +175,6 @@ private:
     NodeProg root;
     std::stringstream output = {};
     size_t stack_size = 0;
-    std::unordered_map<std::string, Var> Vars;
+    std::unordered_map<std::string, Var> vars;
+    std::unordered_map<std::string, NodeLiteral*> consts;
 };

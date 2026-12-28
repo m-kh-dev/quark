@@ -16,7 +16,8 @@ enum class TokenType{
     let,
     eq,
     plus,
-    star
+    star,
+    constant
 };
 
 struct Token{
@@ -26,7 +27,9 @@ struct Token{
 
 const std::unordered_map<std::string, TokenType> keywords = {
     {"exit", TokenType::exit},
-    {"let", TokenType::let}
+    {"let", TokenType::let},
+    {"let", TokenType::let},
+    {"const", TokenType::constant}
 };
 
 const std::unordered_map<std::string, TokenType> symbols = {

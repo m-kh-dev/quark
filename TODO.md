@@ -1,5 +1,6 @@
 - [x] variables
-- [ ] constants
+- [x] basic constants
+- [ ] scope defined constants
 - [x] arithmetic operations
 - [ ] operator precedence
 - [ ] if, else if, and else

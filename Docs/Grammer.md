@@ -6,12 +6,12 @@ $$
 [\text{stmt}] &\to 
 \begin{cases}
 exit(\text{[expr]});\\
-let\space\text{idnt} = [\text{expr}];
+let\space\text{idnt} = [\text{expr}];\\
+const\space\text{idnt} = [\text{literal}];
 \end{cases}\\
 [\text{expr}] &\to 
 \begin{cases}
-    \text{int\_lit} \\
-    \text{idnt}\\
+    [\text{Term}]\\
     [\text{BinExpr}]
 \end{cases}\\
 [\text{BinExpr}] &\to
@@ -23,8 +23,13 @@ let\space\text{idnt} = [\text{expr}];
 [\text{Term}] &\to 
 
 \begin{cases}
-    \text{int\_lit} \\
+    [\text{Literal}] \\
     \text{idnt}\\
+\end{cases}\\
+
+[\text{Literal}] &\to 
+\begin{cases}
+    \text{int\_lit} \\
 \end{cases}\\
 
 \end{align} 

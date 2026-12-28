@@ -3,16 +3,22 @@
 #include "tokenizer.hpp"
 #include "arena.hpp"
 
-struct NodeTermIntLit{
+struct NodeLiteralInt{
     Token int_lit;
 };
+
+struct NodeLiteral
+{
+    std::variant<NodeLiteralInt*> literal;
+};
+
 
 struct NodeTermIdntif{
     Token idntif;
 };
 
 struct NodeTerm{
-    std::variant<NodeTermIdntif*, NodeTermIntLit*> val;
+    std::variant<NodeTermIdntif*, NodeLiteral*> val;
 };
 
 struct NodeExpr;
@@ -36,8 +42,6 @@ struct NodeExpr{
     std::variant<NodeTerm*, NodeBinExpr*> expr;
 };
 
-
-
 struct NodeStmtExit{
     NodeExpr* expr;
 };
@@ -47,13 +51,19 @@ struct NodeStmtLet{
     NodeExpr* expr;
 };
 
+struct NodeStmtConst{
+    Token idnt;
+    NodeLiteral* lit;
+};
+
 struct NodeStmt{
-    std::variant<NodeStmtExit*, NodeStmtLet*> stmt;
+    std::variant<NodeStmtExit*, NodeStmtLet*, NodeStmtConst*> stmt;
 };
 
 struct NodeProg{
     std::vector<NodeStmt*> statements;
 };
+
 class Parser {
 public:
     inline explicit Parser(std::vector<Token> tokens) : tokens(std::move(tokens)), index(0), allocator(1024 * 1024 * 4) {}
@@ -77,12 +87,21 @@ public:
         return {};
     }
 
-    std::optional<NodeTerm*> parseTerm(){
+    std::optional<NodeLiteral*> parseLit(){
         if (auto int_lit = tryConsume(TokenType::int_lit)) {
-            auto term_int_lit = allocator.alloc<NodeTermIntLit>(); 
-            term_int_lit->int_lit = int_lit.value();
+            auto literal_int = allocator.alloc<NodeLiteralInt>(); 
+            literal_int->int_lit = int_lit.value();
+            auto literal = allocator.alloc<NodeLiteral>();
+            literal->literal = literal_int;
+            return literal;
+        }
+        return {};
+    }
+
+    std::optional<NodeTerm*> parseTerm(){
+        if (auto literal = parseLit()) {
             auto term = allocator.alloc<NodeTerm>();
-            term->val = term_int_lit;
+            term->val = literal.value();
             return term;
         }else if (auto identifier = tryConsume(TokenType::idnt)) {
             auto term_identifier = allocator.alloc<NodeTermIdntif>(); 
@@ -133,6 +152,12 @@ public:
                 stmt->stmt = letNode.value();
                 return stmt;
             }
+        } else if (tryConsume(TokenType::constant)) {
+            if (auto constNode = parseConst()) {
+                auto stmt = allocator.alloc<NodeStmt>();
+                stmt->stmt = constNode.value();
+                return stmt;
+            }
         }
         return {};
     }
@@ -164,6 +189,22 @@ public:
         tryConsume(TokenType::semi, "Expected ;");
 
         return letNode;
+    }
+
+    std::optional<NodeStmtConst*> parseConst() {
+        std::optional<NodeStmtConst*> constNode;
+        if (auto idntToken = tryConsume(TokenType::idnt)) {
+            tryConsume(TokenType::eq, "Expected =");
+            if (auto lit = parseLit()) {
+                constNode = allocator.alloc<NodeStmtConst>();
+                constNode.value()->lit = lit.value();
+                constNode.value()->idnt = idntToken.value();
+            }
+        }
+
+        tryConsume(TokenType::semi, "Expected ;");
+
+        return constNode;
     }
 
     std::optional<NodeProg> parse() {
