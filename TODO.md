@@ -13,4 +13,4 @@
 - [ ] libraries and preProcessor
 - [ ] arrays
 - [ ] pointers
-- [ ] struncts
+- [ ] structs
