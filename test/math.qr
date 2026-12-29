@@ -1,4 +1,2 @@
-let x = 4;
-let y = 3;
-let z = x + 3 + y + 1;
-exit(z + 1);
+let x = 4 + 3 + 1;
+exit(x + 1);

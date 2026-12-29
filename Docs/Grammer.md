@@ -9,7 +9,7 @@ exit(\text{[expr]});\\
 let\space\text{idnt} = [\text{expr}];\\
 const\space\text{idnt} = [\text{literal}];
 \end{cases}\\
-[\text{expr}] &\to 
+[\text{Expr}] &\to 
 \begin{cases}
     [\text{Term}]\\
     [\text{BinExpr}]
@@ -17,7 +17,9 @@ const\space\text{idnt} = [\text{literal}];
 [\text{BinExpr}] &\to
 \begin{cases}
     [\text{Expr}]*[\text{Expr}] &prec = 1\\
-    [\text{Expr}]+[\text{Expr}] &prec = 0
+    [\text{Expr}]/[\text{Expr}] &prec = 1\\
+    [\text{Expr}]+[\text{Expr}] &prec = 0\\
+    [\text{Expr}]-[\text{Expr}] &prec = 0\\
 \end{cases}\\
 
 [\text{Term}] &\to 
@@ -25,6 +27,7 @@ const\space\text{idnt} = [\text{literal}];
 \begin{cases}
     [\text{Literal}] \\
     \text{idnt}\\
+    ([\text{Expr}])\\
 \end{cases}\\
 
 [\text{Literal}] &\to 

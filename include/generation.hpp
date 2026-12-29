@@ -29,8 +29,8 @@ public:
     void genTerm(const NodeTerm* term){
         struct TermVisitor {
             Generator* gen;
-            void operator()(const NodeLiteral* literal){
-                gen->genLit(literal);
+            void operator()(const NodeTermLit* literal){
+                gen->genLit(literal->lit);
             }
             void operator()(const NodeTermIdntif* idntif){
                 if(gen->vars.contains(idntif->idntif.value.value())){
@@ -44,6 +44,9 @@ public:
                     exit(EXIT_FAILURE);
                 }
                 
+            }
+            void operator()(const NodeTermParen* paren){
+                gen->genExpr(paren->expr);
             }
         };
 
@@ -138,21 +141,38 @@ public:
         struct OpVisitor {
             Generator* gen;
             void operator()(const NodeBinExprAdd* add){
-                gen->genExpr(add->lhs);
                 gen->genExpr(add->rhs);
+                gen->genExpr(add->lhs);
                 gen->pop("rax");
                 gen->pop("rbx");
                 gen->output << "    add rax, rbx\n";
                 gen->push("rax");
             }
             void operator()(const NodeBinExprMult* mult){
-                
+                gen->genExpr(mult->rhs);
+                gen->genExpr(mult->lhs);
+                gen->pop("rax");
+                gen->pop("rbx");
+                gen->output << "    mul rbx\n";
+                gen->push("rax");
             }
-            void operator()(const NodeBinExpr* bin_expr){
-                gen->genBinExpr(bin_expr);
+            void operator()(const NodeBinExprSub* sub){
+                gen->genExpr(sub->rhs);
+                gen->genExpr(sub->lhs);
+                gen->pop("rax");
+                gen->pop("rbx");
+                gen->output << "    sub rax, rbx\n";
+                gen->push("rax");
+            }
+            void operator()(const NodeBinExprDiv* div){
+                gen->genExpr(div->rhs);
+                gen->genExpr(div->lhs);
+                gen->pop("rax");
+                gen->pop("rbx");
+                gen->output << "    div rbx\n";
+                gen->push("rax");
             }
         };
-
         OpVisitor visitor{.gen = this};
         std::visit(visitor, BinExpr->op);
     }

@@ -2,7 +2,7 @@
 - [x] basic constants
 - [ ] scope defined constants
 - [x] arithmetic operations
-- [ ] operator precedence
+- [x] operator precedence
 - [ ] if, else if, and else
 - [ ] comments
 - [ ] better errors

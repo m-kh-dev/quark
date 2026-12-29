@@ -17,6 +17,8 @@ enum class TokenType{
     eq,
     plus,
     star,
+    neg,
+    slash,
     constant
 };
 
@@ -38,7 +40,9 @@ const std::unordered_map<std::string, TokenType> symbols = {
     {")", TokenType::close_paren},
     {"=", TokenType::eq},
     {"+", TokenType::plus},
-    {"*", TokenType::star}
+    {"*", TokenType::star},
+    {"-", TokenType::neg},
+    {"/", TokenType::slash}
 };
 
 //this acts as a check for a token being an operator and as a check for precidence
@@ -46,9 +50,11 @@ std::optional<int> getOpratorPrecidence(TokenType OP){
     switch (OP)
     {
     case TokenType::plus:
+    case TokenType::neg:
         return 0;
         break;
     case TokenType::star:
+    case TokenType::slash:
         return 1;
         break;
     default:
@@ -89,6 +95,12 @@ void printToken(const Token& token){
             break;
         case TokenType::star:
             std::cout << "*";
+            break;
+        case TokenType::neg:
+            std::cout << "-";
+            break;
+        case TokenType::slash:
+            std::cout << "/";
             break;
     }
     if(token.value.has_value()){
