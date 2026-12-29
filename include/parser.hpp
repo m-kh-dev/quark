@@ -104,7 +104,7 @@ public:
             }
             consume();
 
-            int next_prec_value = prec.value() + 1; //TODO implement left-hand accociativity
+            int next_prec_value = prec.value() + 1;
             auto expr_rhs = parseExpr(next_prec_value);
             auto expr_lhs2 = allocator.alloc<NodeExpr>();
             expr_lhs2->expr = lhs_term.value();

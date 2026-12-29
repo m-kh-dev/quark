@@ -109,28 +109,6 @@ void printToken(const Token& token){
     std::cout << std::endl;
 }
 
-std::string tokenTypeToString(TokenType type){
-    switch(type){
-        case TokenType::exit:
-            return "exit";
-        case TokenType::int_lit:
-            return "int_lit";
-        case TokenType::idnt:
-            return "idnt";
-        case TokenType::semi:
-            return "semi";
-        case TokenType::open_paren:
-            return "open_paren";
-        case TokenType::close_paren:
-            return "close_paren";
-        case TokenType::let:
-            return "let";
-        case TokenType::eq:
-            return "eq";
-    }
-    return "";
-}
-
 //lexer
 class Tokenizer{
 public:
@@ -172,6 +150,18 @@ public:
             else if(peek().has_value() && symbols.find(std::string(1, peek().value())) != symbols.end()){
                 tokens.push_back(Token{symbols.at(std::string(1, peek().value())), {}});
                 consume();
+                continue;
+            }
+            else if (peek().has_value() && std::ispunct(peek().value())){
+                buf.push_back(consume());
+                while(peek().has_value() && std::ispunct(peek().value())){
+                    buf.push_back(consume());
+                    
+                }
+                if(symbols.find(buf) != symbols.end()){
+                    tokens.push_back(Token{symbols.at(buf), {}});
+                }
+                buf = "";
                 continue;
             }
             // whitespace
